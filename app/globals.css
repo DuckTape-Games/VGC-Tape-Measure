@@ -1,0 +1,989 @@
+/*
+ * Global visual system and page layouts.
+ * Rules are grouped by the feature class names used in `features/`. Search for
+ * a component's class name here when changing spacing, color, or responsiveness.
+ *
+ * CSS reading guide: a selector before { } names the elements to style. A dot
+ * selects a className from JSX; :hover reacts to a mouse; :focus-visible helps
+ * keyboard users; [data-state="active"] matches a state set by a UI component.
+ * Each declaration inside { } changes one property. `var(--ink)` reads a color
+ * from :root, and `rem` scales with the user's browser font setting. `@media`
+ * overrides earlier rules on narrower screens. The rules below are intentionally
+ * annotated one selector at a time so you can search a className in the TSX.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../vendor/shadcn-tailwind-4.13.0.css";
+@source "../components";
+@source "../features";
+@source inline("scrollbar-thin scrollbar-none scrollbar-gutter-stable scroll-fade-b");
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility scrollbar-gutter-stable {
+  scrollbar-gutter: stable;
+}
+
+/* Shared brand tokens for the tape-measure look used across every tab. */
+:root {
+  --tape-yellow: #ffd52f;
+  --ink: #111111;
+  --paper: #f4f2ec;
+  --surface: #ffffff;
+  --line: #d7d4cc;
+  --muted-copy: #67655f;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: #e8e6df;
+  --secondary-foreground: var(--ink);
+  --muted: #e8e6df;
+  --muted-foreground: var(--muted-copy);
+  --accent: var(--tape-yellow);
+  --accent-foreground: var(--ink);
+  --destructive: #b42318;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: #a17d00;
+  --radius: 0.45rem;
+}
+
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive); --color-border: var(--border);
+  --color-input: var(--input); --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 3px); --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 5px);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+/* Baseline page shell and box sizing. */
+* { box-sizing: border-box; }
+
+/* Set spacing and appearance for body. */
+body {
+  margin: 0;
+  background: linear-gradient(rgba(17,17,17,.035) 1px, transparent 1px), var(--paper);
+  background-size: 100% 32px;
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Buttons and tab buttons inherit the app's font instead of browser defaults. */
+button, [role="tab"] { font: inherit; }
+/* The outer page fills at least one screen and adds side/bottom breathing room. */
+.app-shell { min-height: 100vh; padding: 0 3vw 1.5rem; }
+/* Keep the logo left and the current regulation badge right on wide screens. */
+.site-header { display: flex; align-items: center; justify-content: space-between; min-height: 118px; gap: 2rem; }
+/* Cap the logo width so it does not consume the entire desktop header. */
+.brand-lockup { width: min(620px, 58vw); }
+/* Make the logo image fill its wrapper without changing its proportions. */
+.brand-lockup img { display: block; width: 100%; height: auto; }
+
+/* A two-column header places the regulation badge beside the format label. */
+.header-status {
+  display: grid; grid-template-columns: auto auto; align-items: center; gap: .2rem .75rem;
+  padding-left: 1.25rem; border-left: 3px solid var(--ink); font-size: .78rem;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+/* Set the color or surface of header status span. */
+.header-status > span { color: var(--muted-copy); }
+/* Set readable text styling for header status strong. */
+.header-status strong { grid-row: 2; font-size: .92rem; letter-spacing: .03em; }
+/* Highlight the actual legal regulation with the yellow brand color. */
+.regulation-badge { grid-column: 2; grid-row: 1 / span 2; border: 2px solid var(--ink); background: var(--tape-yellow); color: var(--ink); font-weight: 800; }
+
+/* Header and tab workspace. */
+/* Size workspace. */
+.workspace { width: 100%; gap: 0; }
+/* Align the contents of workspace bar. */
+.workspace-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-block: 2px solid var(--ink); padding: .7rem 0; }
+/* Set the color or surface of main tabs. */
+.main-tabs { height: auto !important; max-width: 100%; padding: 0; background: transparent; gap: .35rem; }
+/* Set readable text styling for main tabs. */
+.main-tabs [role="tab"] { min-height: 42px; padding-inline: 1.1rem; border-radius: .3rem; color: #514f49; font-size: .9rem; font-weight: 700; }
+/* The selected tab switches to a dark background so navigation state is clear. */
+.main-tabs [role="tab"][data-state="active"] { background: var(--ink); color: white; box-shadow: none; }
+/* Align the contents of team actions. */
+.team-actions { display: flex; gap: .5rem; }
+/* Set the color or surface of team actions button. */
+.team-actions button { min-height: 42px; border: 2px solid var(--ink); background: transparent; font-weight: 700; }
+/* Set the color or surface of team actions button. */
+.team-actions button:first-child { background: var(--tape-yellow); }
+/* Size page content. */
+.page-content { min-height: 64vh; padding-block: clamp(2rem, 5vw, 4.5rem); }
+
+/* Align the contents of page heading. */
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2rem; }
+/* Set readable text styling for eyebrow. */
+.eyebrow { margin: 0 0 .45rem; color: #716b5d; font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+/* Size page heading h1. */
+.page-heading h1, .empty-panel h2, .team-check h2 { margin: 0; line-height: 1; letter-spacing: -.045em; }
+/* Set readable text styling for page heading h1. */
+.page-heading h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.6rem, 5vw, 5.4rem); font-weight: 500; }
+/* Set readable text styling for page heading div p. */
+.page-heading > div:first-child > p:last-child { margin: .8rem 0 0; color: var(--muted-copy); font-size: 1rem; }
+/* Align the contents of team readout. */
+.team-readout { display: flex; flex-direction: column; min-width: 150px; padding: .9rem 1rem; border-left: 5px solid var(--tape-yellow); background: var(--ink); color: white; text-transform: uppercase; font-size: .7rem; letter-spacing: .1em; }
+/* Set readable text styling for readout value. */
+.readout-value { color: var(--tape-yellow); font-family: Georgia, "Times New Roman", serif; font-size: 2rem; line-height: 1; letter-spacing: -.04em; }
+
+/* Team Builder search and set editor. */
+/* Set the column layout for pokemon picker. */
+.pokemon-picker { display: grid; grid-template-columns: minmax(210px,.55fr) minmax(280px,1fr); align-items: center; gap: 1rem 2rem; margin-bottom: 1.5rem; padding: 1.1rem; border: 2px solid var(--ink); border-left: 10px solid var(--tape-yellow); border-radius: var(--radius); background: var(--surface); box-shadow: 5px 5px 0 rgba(17,17,17,.12); }
+/* Align the contents of picker copy. */
+.picker-copy { display: flex; align-items: center; gap: .85rem; }
+/* Set readable text styling for picker copy h2. */
+.picker-copy h2 { margin: 0; font-size: 1.2rem; line-height: 1.1; letter-spacing: -.03em; }
+/* Lay out the contents of picker icon. */
+.picker-icon { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border: 2px solid var(--ink); border-radius: 50%; background: var(--tape-yellow); }
+/* Size picker icon svg. */
+.picker-icon svg { width: 20px; }
+/* Set the color or surface of pokemon search. */
+.pokemon-search { width: 100%; min-height: 48px; border: 2px solid var(--ink); border-radius: .3rem; background: var(--paper); box-shadow: none; }
+/* Give the active or keyboard-focused control a visible response on pokemon search. */
+.pokemon-search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--tape-yellow); }
+/* Set spacing and appearance for pokemon menu. */
+.pokemon-menu { border: 2px solid var(--ink); border-radius: .3rem; box-shadow: 6px 6px 0 rgba(17,17,17,.25); }
+/* Set the column layout for pokemon option. */
+.pokemon-option { display: grid; grid-template-columns: 62px minmax(120px,1fr) auto; min-height: 44px; padding-inline: .75rem 2rem; border-radius: .2rem; }
+/* Give the active or keyboard-focused control a visible response on pokemon option. */
+.pokemon-option[data-highlighted] { background: var(--tape-yellow); color: var(--ink); }
+/* Set readable text styling for option dex. */
+.option-dex { color: var(--muted-copy); font-size: .72rem; font-weight: 800; letter-spacing: .04em; }
+/* Set spacing and appearance for option name. */
+.option-name { font-weight: 800; }
+/* Set readable text styling for option types. */
+.option-types { color: var(--muted-copy); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+/* Align the contents of picker meta. */
+.picker-meta { grid-column: 2; display: flex; justify-content: space-between; margin-top: -.6rem; color: var(--muted-copy); font-size: .74rem; }
+/* Set the color or surface of picker error. */
+.picker-error { color: var(--destructive); font-weight: 700; }
+
+/* Set the column layout for builder grid. */
+.builder-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .31fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
+/* Set the column layout for team grid. */
+.team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+/* Set the column layout for team slot. */
+.team-slot { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; min-height: 104px; padding: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--radius); background: rgba(255,255,255,.8); color: var(--ink); text-align: left; transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease; cursor: pointer; }
+/* Give the active or keyboard-focused control a visible response on team slot. */
+.team-slot:hover, .team-slot:focus-visible { transform: translate(-3px,-3px); background: white; box-shadow: 5px 5px 0 var(--tape-yellow); outline: none; }
+/* Lay out the contents of slot number. */
+.slot-number { align-self: stretch; display: grid; place-items: center; width: 42px; background: var(--ink); color: var(--tape-yellow); font-weight: 800; letter-spacing: .08em; writing-mode: vertical-rl; }
+/* Lay out the contents of slot plus. */
+.slot-plus { display: grid; place-items: center; width: 48px; height: 48px; margin-inline: 1rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--tape-yellow); }
+/* Size slot plus svg. */
+.slot-plus svg { width: 22px; }
+/* Align the contents of slot copy. */
+.slot-copy { display: flex; flex-direction: column; gap: .2rem; }
+/* Set readable text styling for slot copy strong. */
+.slot-copy strong { font-size: 1rem; }
+/* Set readable text styling for slot copy small. */
+.slot-copy small { color: var(--muted-copy); font-size: .78rem; }
+/* Size slot arrow. */
+.slot-arrow { width: 20px; margin-right: 1.25rem; }
+/* Set the color or surface of filled slot. */
+.filled-slot { cursor: default; background: white; }
+/* Give the active or keyboard-focused control a visible response on filled slot. */
+.filled-slot:hover { transform: none; box-shadow: none; }
+/* Lay out the contents of pokemon art. */
+.pokemon-art { display: grid; place-items: center; width: 76px; height: 86px; margin-inline: .45rem .7rem; }
+/* Size pokemon art img. */
+.pokemon-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Set the color or surface of art loading. */
+.art-loading { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; }
+/* Lay out the contents of art fallback. */
+.art-fallback { display: grid; place-items: center; width: 44px; height: 44px; border: 2px dashed var(--line); border-radius: 50%; color: var(--muted-copy); font-weight: 800; }
+/* Size filled slot .slot copy. */
+.filled-slot .slot-copy { min-width: 0; padding-block: .7rem; }
+/* Keep overflowing content contained in filled slot .slot copy strong. */
+.filled-slot .slot-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; }
+/* Give this Pokémon type its own recognizable badge color type list. */
+.type-list { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+/* Give this Pokémon type its own recognizable badge color type pill. */
+.type-pill { display: inline-flex; padding: .18rem .45rem; border: 1px solid rgba(0,0,0,.25); border-radius: 999px; background: #e7e7e7; color: #111; font-size: .61rem; font-weight: 800; letter-spacing: .05em; line-height: 1; text-transform: uppercase; }
+/* Give this Pokémon type its own recognizable badge color type fire. */
+.type-fire { background: #f2a368; } .type-water { background: #83b9eb; } .type-grass { background: #8bc978; }
+/* Type pills get familiar colors; each rule handles several types at once. */
+.type-electric { background: #f5d966; } .type-ice { background: #a9dddd; } .type-fighting { background: #d78077; }
+/* Give this Pokémon type its own recognizable badge color type poison. */
+.type-poison { background: #c58ac9; } .type-ground { background: #dfc28c; } .type-flying { background: #b2bce5; }
+/* Give this Pokémon type its own recognizable badge color type psychic. */
+.type-psychic { background: #ef91ad; } .type-bug { background: #b6c46b; } .type-rock { background: #c9b979; }
+/* Give this Pokémon type its own recognizable badge color type ghost. */
+.type-ghost { background: #9085b5; color: white; } .type-dragon { background: #8a80d6; color: white; }
+/* Give this Pokémon type its own recognizable badge color type dark. */
+.type-dark { background: #85776f; color: white; } .type-steel { background: #b9bdc8; } .type-fairy { background: #efb6d3; }
+/* Lay out the contents of remove pokemon. */
+.remove-pokemon { display: grid; place-items: center; width: 36px; height: 36px; margin-right: .75rem; border: 0; border-radius: .25rem; background: transparent; color: #7a7770; cursor: pointer; }
+/* Give the active or keyboard-focused control a visible response on remove pokemon. */
+.remove-pokemon:hover, .remove-pokemon:focus-visible { background: #f9e0dd; color: var(--destructive); outline: 2px solid var(--destructive); outline-offset: 1px; }
+/* Size remove pokemon svg. */
+.remove-pokemon svg { width: 18px; }
+/* Set the color or surface of pass badge. */
+.pass-badge { border-color: #297b4b !important; background: #e7f5ec; color: #1d633b !important; }
+
+/* Set spacing and appearance for filled slot. */
+.filled-slot {
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 0;
+  overflow: hidden;
+}
+/* Size filled slot .slot number. */
+.filled-slot .slot-number { height: 100%; min-height: 100%; }
+/* Size slot body. */
+.slot-body { min-width: 0; padding: .85rem; }
+/* Align the contents of slot toolbar. */
+.slot-toolbar { display: flex; align-items: center; gap: .7rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+/* Size slot toolbar div. */
+.slot-toolbar > div:first-child { min-width: 0; margin-right: auto; }
+/* Set readable text styling for slot toolbar small. */
+.slot-toolbar small { display: block; color: var(--muted-copy); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+/* Keep overflowing content contained in slot toolbar h3. */
+.slot-toolbar h3 { margin: .15rem 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; line-height: 1; }
+/* Set spacing and appearance for slot toolbar .remove pokemon. */
+.slot-toolbar .remove-pokemon { flex: 0 0 auto; margin: 0; }
+/* Set readable text styling for mega badge. */
+.mega-badge { flex: 0 0 auto; gap: .25rem; border: 1px solid var(--ink); background: var(--tape-yellow); color: var(--ink); font-size: .67rem; font-weight: 900; text-transform: uppercase; }
+/* Size mega badge svg. */
+.mega-badge svg { width: 13px; }
+/* Set the color or surface of mega slot. */
+.mega-slot { border-color: #735700; box-shadow: inset 0 4px 0 var(--tape-yellow); }
+
+/* Set the column layout for form showcase. */
+.form-showcase { display: grid; grid-template-columns: 1fr; gap: .6rem; padding-block: .75rem; }
+/* Set the column layout for form showcase.has mega. */
+.form-showcase.has-mega { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Set the color or surface of form card. */
+.form-card { min-width: 0; padding: .55rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--paper); }
+/* Set the color or surface of has mega .form card. */
+.has-mega .form-card:last-child { border-color: #b59008; background: #fff8d4; }
+/* Align the contents of form heading. */
+.form-heading { display: flex; align-items: center; min-width: 0; }
+/* Size form heading div. */
+.form-heading > div:last-child { min-width: 0; }
+/* Set readable text styling for form heading div small. */
+.form-heading > div:last-child > small { display: block; color: var(--muted-copy); font-size: .66rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+/* Keep overflowing content contained in form heading div strong. */
+.form-heading > div:last-child > strong { display: block; margin-top: .12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+/* Size form card .pokemon art. */
+.form-card .pokemon-art { flex: 0 0 auto; width: 64px; height: 68px; margin: 0 .55rem 0 0; }
+/* Set spacing and appearance for form card .type list. */
+.form-card .type-list { margin-top: .35rem; }
+/* Align the contents of form ability. */
+.form-ability { display: flex; justify-content: space-between; gap: .5rem; margin: .5rem 0 0; padding-top: .45rem; border-top: 1px solid var(--line); font-size: .71rem; font-weight: 800; }
+/* Set the color or surface of form ability span. */
+.form-ability span { color: var(--muted-copy); font-weight: 700; }
+/* Align the contents of stat caption. */
+.stat-caption { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin: .55rem 0 0; color: var(--muted-copy); font-size: .58rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+/* Set readable text styling for stat caption small. */
+.stat-caption small { font-size: inherit; font-weight: inherit; }
+/* Set the column layout for stat line. */
+.stat-line { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; margin-top: .25rem; overflow: hidden; border: 1px solid var(--line); border-radius: .2rem; background: var(--line); }
+/* Align the contents of stat line span. */
+.stat-line > span { display: flex; align-items: center; flex-direction: column; padding: .28rem .1rem; background: white; }
+/* Set readable text styling for stat line small. */
+.stat-line small { color: var(--muted-copy); font-size: .55rem; font-weight: 800; text-transform: uppercase; }
+/* Set readable text styling for stat line strong. */
+.stat-line strong { font-size: .76rem; }
+/* Set readable text styling for stat line em. */
+.stat-line em { color: #89857c; font-size: .48rem; font-style: normal; white-space: nowrap; }
+
+/* Align the contents of options loading. */
+.options-loading { display: flex; align-items: center; justify-content: center; gap: .65rem; min-height: 104px; border-top: 1px solid var(--line); color: var(--muted-copy); font-size: .8rem; font-weight: 700; }
+/* Size options loading .art loading. */
+.options-loading .art-loading { width: 22px; height: 22px; }
+/* Set readable text styling for options error. */
+.options-error { margin: 0; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--destructive); font-size: .8rem; font-weight: 700; }
+/* Set spacing and appearance for set editor. */
+.set-editor { padding-top: .75rem; border-top: 1px solid var(--line); }
+/* Lay out the contents of set main fields. */
+.set-main-fields, .move-grid { display: grid; gap: .55rem; }
+/* Set the column layout for set main fields. */
+.set-main-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Set the column layout for move grid. */
+.move-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Set spacing and appearance for move grid. */
+.move-grid { margin-top: .65rem; }
+/* Set readable text styling for set field. */
+.set-field { display: block; min-width: 0; color: #5d5a53; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+/* Set spacing and appearance for set field span. */
+.set-field > span { display: block; margin-bottom: .25rem; }
+/* Set readable text styling for set select. */
+.set-select { width: 100%; min-height: 38px; border: 1px solid #aaa69d; border-radius: .25rem; background: white; box-shadow: none; color: var(--ink); font-size: .78rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+/* Give the active or keyboard-focused control a visible response on set select. */
+.set-select:focus-within { border-color: var(--ink); box-shadow: 0 0 0 2px var(--tape-yellow); }
+/* Set spacing and appearance for set menu. */
+.set-menu { border: 2px solid var(--ink); border-radius: .3rem; box-shadow: 5px 5px 0 rgba(17,17,17,.2); }
+/* Size set option. */
+.set-option { min-height: 38px; font-weight: 650; }
+/* Give the active or keyboard-focused control a visible response on set option. */
+.set-option[data-highlighted] { background: var(--tape-yellow); color: var(--ink); }
+/* Set readable text styling for item description. */
+.item-description { margin: .45rem 0 0; color: var(--muted-copy); font-size: .7rem; line-height: 1.35; }
+/* Align the contents of usage summary. */
+.usage-summary { display: flex; flex-wrap: wrap; gap: .35rem .8rem; margin-top: .65rem; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: .65rem; background: #f6f4ea; color: var(--muted-copy); font-size: .7rem; }
+/* Set the color or surface of usage summary strong. */
+.usage-summary strong { width: 100%; color: var(--ink); text-transform: uppercase; letter-spacing: .08em; }
+/* Set readable text styling for stat system note. */
+.stat-system-note { margin: .45rem 0 0; color: var(--muted-copy); font-size: .68rem; font-weight: 700; line-height: 1.35; }
+/* Size move field. */
+.move-field { min-width: 0; }
+/* Set the color or surface of move description. */
+.move-description { margin-top: .35rem; padding: .5rem; border-left: 3px solid var(--tape-yellow); background: #f5f3ed; }
+/* Align the contents of move description span. */
+.move-description > span { display: flex; flex-wrap: wrap; gap: .25rem; }
+/* Set readable text styling for move description b. */
+.move-description b { padding: .15rem .32rem; border: 1px solid var(--line); border-radius: .2rem; background: white; color: #5e5a52; font-size: .62rem; line-height: 1; }
+/* Set the color or surface of move description .move type. */
+.move-description .move-type { border-color: rgba(0,0,0,.22); color: var(--ink); }
+/* Set readable text styling for move description p. */
+.move-description p { margin: .4rem 0 0; color: var(--muted-copy); font-size: .7rem; line-height: 1.4; }
+
+/* Set spacing and appearance for sp editor. */
+.sp-editor { margin-top: .8rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+/* Align the contents of sp heading. */
+.sp-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .65rem; }
+/* Align the contents of sp heading div. */
+.sp-heading > div { display: flex; align-items: baseline; gap: .5rem; }
+/* Set readable text styling for sp heading span. */
+.sp-heading span { font-size: .78rem; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+/* Set readable text styling for sp heading small. */
+.sp-heading small { color: var(--muted-copy); font-size: .68rem; }
+/* Set readable text styling for sp heading strong. */
+.sp-heading > strong { padding: .3rem .5rem; border-radius: .2rem; background: var(--ink); color: var(--tape-yellow); font-size: .72rem; }
+/* Set the column layout for sp grid. */
+.sp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem .75rem; }
+/* Size sp field. */
+.sp-field { display: block; min-width: 0; }
+/* Align the contents of sp field span. */
+.sp-field > span { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .4rem; color: var(--muted-copy); font-size: .69rem; }
+/* Set the color or surface of sp field input. */
+.sp-field input { width: 46px; min-height: 28px; border: 1px solid #aaa69d; border-radius: .2rem; background: white; color: var(--ink); font: inherit; font-weight: 800; text-align: center; }
+/* Set the color or surface of sp field. */
+.sp-field [data-slot="slider-track"] { background: #d6d2c7; }
+/* Set the color or surface of sp field. */
+.sp-field [data-slot="slider-range"] { background: var(--tape-yellow); }
+/* Set spacing and appearance for sp field. */
+.sp-field [data-slot="slider-thumb"] { border: 2px solid var(--ink); }
+/* Set readable text styling for sp remaining. */
+.sp-remaining { margin: .6rem 0 0; color: var(--muted-copy); font-size: .68rem; font-weight: 800; text-align: right; }
+/* Set the color or surface of sp complete. */
+.sp-complete { color: #1d633b; }
+/* Set the color or surface of footer a. */
+footer a { color: inherit; text-decoration: none; }
+/* Give the active or keyboard-focused control a visible response on footer a. */
+footer a:hover, footer a:focus-visible { color: var(--ink); text-decoration: underline; }
+
+/* The loading indicator rotates continuously while artwork is being fetched. */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Set the color or surface of team check. */
+.team-check { align-self: start; padding: 1.4rem; border: 2px solid var(--ink); border-top: 10px solid var(--tape-yellow); border-radius: var(--radius); background: var(--surface); box-shadow: 7px 7px 0 var(--ink); }
+/* Align the contents of check title. */
+.check-title { display: flex; align-items: center; gap: .85rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+/* Lay out the contents of check icon. */
+.check-icon, .panel-icon { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--tape-yellow); }
+/* Size check icon svg. */
+.check-icon svg, .panel-icon svg { width: 23px; }
+/* Set readable text styling for team check h2. */
+.team-check h2 { font-size: 1.35rem; }
+/* Align the contents of check row. */
+.check-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .9rem 0; border-bottom: 1px solid var(--line); font-size: .88rem; font-weight: 700; }
+/* Set the color or surface of check row. */
+.check-row [data-slot="badge"] { border-color: var(--line); color: var(--muted-copy); }
+/* Set readable text styling for check note. */
+.check-note { margin: 1.1rem 0 0; color: var(--muted-copy); font-size: .83rem; line-height: 1.55; }
+/* Set the color or surface of validation error. */
+.validation-error { margin-top: .55rem; color: #9f2f23; font-weight: 700; }
+
+/* Overview field controls, team analysis, and speed comparison. */
+/* Lay out the contents of overview page. */
+.overview-page { display: grid; gap: 1.25rem; }
+/* Align the contents of overview heading. */
+.overview-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--ink); }
+/* Set readable text styling for overview heading h1. */
+.overview-heading h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.6rem, 5vw, 4.8rem); font-weight: 500; letter-spacing: -.045em; line-height: .95; }
+/* Set readable text styling for overview heading div p. */
+.overview-heading > div > p:last-child { margin: .7rem 0 0; color: var(--muted-copy); font-size: 1rem; }
+/* Set readable text styling for overview live badge. */
+.overview-live-badge { border: 2px solid var(--ink); background: var(--tape-yellow); color: var(--ink); font-size: .78rem; font-weight: 900; text-transform: uppercase; }
+/* Set the color or surface of field control panel. */
+.field-control-panel { padding: 1rem; border: 2px solid var(--ink); border-left: 10px solid var(--tape-yellow); border-radius: var(--radius); background: white; }
+/* Align the contents of field control heading. */
+.field-control-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+/* Set spacing and appearance for field control heading .eyebrow. */
+.field-control-heading .eyebrow { margin-bottom: .2rem; }
+/* Set readable text styling for field control heading h2. */
+.field-control-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; font-weight: 500; letter-spacing: -.025em; }
+/* Set readable text styling for field control heading button. */
+.field-control-heading button { min-height: 34px; padding: .35rem .65rem; border: 1px solid var(--ink); border-radius: .25rem; background: var(--paper); color: var(--ink); font-size: .75rem; font-weight: 800; cursor: pointer; }
+/* Give the active or keyboard-focused control a visible response on field control heading button. */
+.field-control-heading button:hover, .field-control-heading button:focus-visible { background: var(--tape-yellow); outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Set the column layout for field select grid. */
+.field-select-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+/* Lay out the contents of field select. */
+.field-select { display: grid; gap: .3rem; color: var(--muted-copy); font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+/* Set readable text styling for field select. */
+.field-select [data-slot="select-trigger"] { width: 100%; min-height: 40px; border-color: #aaa69d; border-radius: .25rem; background: var(--paper); color: var(--ink); font-size: .82rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+/* Set the column layout for field switch grid. */
+.field-switch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-top: .65rem; }
+/* Align the contents of field switch grid label. */
+.field-switch-grid > label { display: flex; align-items: center; justify-content: space-between; gap: .65rem; min-width: 0; padding: .65rem; border: 1px solid var(--line); border-radius: .25rem; background: var(--paper); }
+/* Set spacing and appearance for field switch grid strong. */
+.field-switch-grid strong, .field-switch-grid small { display: block; }
+/* Set readable text styling for field switch grid strong. */
+.field-switch-grid strong { font-size: .8rem; }
+/* Set readable text styling for field switch grid small. */
+.field-switch-grid small { margin-top: .12rem; color: var(--muted-copy); font-size: .7rem; line-height: 1.25; }
+/* Set the color or surface of field switch grid. */
+.field-switch-grid [data-slot="switch"][data-state="checked"] { background: var(--tape-yellow); outline: 1px solid var(--ink); }
+/* Set the color or surface of field switch grid. */
+.field-switch-grid [data-slot="switch-thumb"] { background: white; border: 1px solid var(--ink); }
+/* Set readable text styling for field control note. */
+.field-control-note { margin: .7rem 0 0; color: var(--muted-copy); font-size: .75rem; line-height: 1.45; }
+/* Set the column layout for overview metrics. */
+.overview-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid var(--ink); background: var(--ink); gap: 2px; }
+/* Lay out the contents of overview metrics div. */
+.overview-metrics > div { display: grid; gap: .15rem; min-width: 0; padding: 1rem; background: white; }
+/* Set readable text styling for overview metrics span. */
+.overview-metrics span { color: var(--muted-copy); font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+/* Set readable text styling for overview metrics strong. */
+.overview-metrics strong { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; line-height: 1; }
+/* Set readable text styling for overview metrics small. */
+.overview-metrics small { color: var(--muted-copy); font-size: .75rem; }
+/* Set the column layout for overview grid. */
+.overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+/* Set the color or surface of overview panel. */
+.overview-panel { min-width: 0; padding: 1rem; border: 2px solid var(--ink); border-top: 8px solid var(--tape-yellow); border-radius: var(--radius); background: white; }
+/* Set spacing and appearance for overview roster panel. */
+.overview-roster-panel, .overview-speed-panel, .overview-battle-panel { grid-column: 1 / -1; }
+/* Align the contents of overview panel heading. */
+.overview-panel-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+/* Set spacing and appearance for overview panel heading .eyebrow. */
+.overview-panel-heading .eyebrow { margin-bottom: .25rem; }
+/* Set readable text styling for overview panel heading h2. */
+.overview-panel-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 500; letter-spacing: -.025em; }
+/* Set readable text styling for overview panel heading span. */
+.overview-panel-heading > span { color: var(--muted-copy); font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+/* Set the column layout for overview team cards. */
+.overview-team-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+/* Set the color or surface of overview pokemon card. */
+.overview-pokemon-card { min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--paper); }
+/* Align the contents of overview pokemon top. */
+.overview-pokemon-top { display: flex; align-items: center; min-width: 0; }
+/* Size overview pokemon top div. */
+.overview-pokemon-top > div:last-child { min-width: 0; }
+/* Set readable text styling for overview pokemon top small. */
+.overview-pokemon-top small { color: var(--muted-copy); font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+/* Keep overflowing content contained in overview pokemon top h3. */
+.overview-pokemon-top h3 { margin: .15rem 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+/* Lay out the contents of overview pokemon art. */
+.overview-pokemon-art { display: grid; place-items: center; flex: 0 0 auto; width: 66px; height: 66px; margin-right: .55rem; }
+/* Size overview pokemon art img. */
+.overview-pokemon-art img { width: 100%; height: 100%; object-fit: contain; }
+/* Lay out the contents of overview pokemon art span. */
+.overview-pokemon-art span { display: grid; place-items: center; width: 42px; height: 42px; border: 2px dashed var(--line); border-radius: 50%; color: var(--muted-copy); font-weight: 900; }
+/* Align the contents of overview set meta. */
+.overview-set-meta { display: flex; justify-content: space-between; gap: .5rem; margin-top: .55rem; padding: .4rem .5rem; background: var(--ink); color: white; font-size: .7rem; font-weight: 800; }
+/* Set the color or surface of overview set meta span. */
+.overview-set-meta span:last-child { color: var(--tape-yellow); }
+/* Lay out the contents of overview set details. */
+.overview-set-details { display: grid; gap: .3rem; margin: .55rem 0 0; }
+/* Set the column layout for overview set details div. */
+.overview-set-details > div { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: .4rem; font-size: .75rem; }
+/* Set the color or surface of overview set details dt. */
+.overview-set-details dt { color: var(--muted-copy); font-weight: 700; }
+/* Keep overflowing content contained in overview set details dd. */
+.overview-set-details dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+/* Set the column layout for overview moves. */
+.overview-moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; margin-top: .55rem; }
+/* Keep overflowing content contained in overview moves span. */
+.overview-moves span { overflow: hidden; padding: .3rem .4rem; border: 1px solid var(--line); border-radius: .2rem; background: white; font-size: .7rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+/* Set readable text styling for overview moves em. */
+.overview-moves em { grid-column: 1 / -1; color: var(--muted-copy); font-size: .75rem; font-style: normal; }
+/* Lay out the contents of battle stat list. */
+.battle-stat-list { display: grid; gap: .65rem; }
+/* Set the color or surface of battle stat card. */
+.battle-stat-card { min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--paper); }
+/* Align the contents of battle stat title. */
+.battle-stat-title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .55rem; }
+/* Set spacing and appearance for battle stat title strong. */
+.battle-stat-title strong, .battle-stat-title small { display: block; }
+/* Set readable text styling for battle stat title strong. */
+.battle-stat-title strong { font-size: .95rem; }
+/* Set readable text styling for battle stat title small. */
+.battle-stat-title small { margin-top: .15rem; color: var(--muted-copy); font-size: .72rem; }
+/* Align the contents of ability condition. */
+.ability-condition { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 .55rem; padding: .55rem .65rem; border: 1px solid #b59008; border-radius: .25rem; background: #fff8d4; }
+/* Size ability condition span. */
+.ability-condition > span { min-width: 0; }
+/* Set spacing and appearance for ability condition strong. */
+.ability-condition strong, .ability-condition small { display: block; }
+/* Set readable text styling for ability condition strong. */
+.ability-condition strong { font-size: .78rem; }
+/* Set readable text styling for ability condition small. */
+.ability-condition small { margin-top: .12rem; color: var(--muted-copy); font-size: .68rem; line-height: 1.3; }
+/* Set the color or surface of ability condition. */
+.ability-condition [data-slot="select-trigger"] { width: 74px; min-height: 34px; border-color: var(--ink); background: white; font-weight: 800; }
+/* Set the color or surface of ability condition. */
+.ability-condition [data-slot="switch"][data-state="checked"] { background: var(--tape-yellow); outline: 1px solid var(--ink); }
+/* Set the color or surface of ability condition. */
+.ability-condition [data-slot="switch-thumb"] { background: white; border: 1px solid var(--ink); }
+/* Keep overflowing content contained in battle stat scroll. */
+.battle-stat-scroll { overflow-x: auto; }
+/* Set the color or surface of battle stat table. */
+.battle-stat-table { min-width: 590px; border: 1px solid var(--line); background: var(--line); }
+/* Set the column layout for battle stat row. */
+.battle-stat-row { display: grid; grid-template-columns: minmax(130px, 1.2fr) repeat(6, minmax(48px, .55fr)); gap: 1px; }
+/* Lay out the contents of battle stat row span. */
+.battle-stat-row > span, .battle-stat-row > b { display: grid; place-items: center; min-height: 34px; padding: .3rem; background: white; font-size: .76rem; }
+/* Set the color or surface of battle stat row span. */
+.battle-stat-row > span { justify-items: start; color: var(--muted-copy); font-weight: 800; }
+/* Set readable text styling for battle stat head span. */
+.battle-stat-head > span, .battle-stat-head > b { min-height: 29px; background: var(--ink); color: white; font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; }
+/* Set the color or surface of effective stat row span. */
+.effective-stat-row > span, .effective-stat-row > b { background: #fff8d4; }
+/* Set the color or surface of effective stat row .changed stat. */
+.effective-stat-row .changed-stat { background: var(--tape-yellow); color: var(--ink); }
+/* Align the contents of applied effects. */
+.applied-effects { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+/* Set readable text styling for applied effects span. */
+.applied-effects span { padding: .25rem .4rem; border: 1px solid #b59008; border-radius: 999px; background: #fff8d4; font-size: .7rem; font-weight: 800; }
+/* Set readable text styling for applied effects em. */
+.applied-effects em { color: var(--muted-copy); font-size: .72rem; font-style: normal; }
+/* Lay out the contents of weakness list. */
+.weakness-list { display: grid; gap: .45rem; }
+/* Set the column layout for weakness list div. */
+.weakness-list > div { display: grid; grid-template-columns: minmax(78px, auto) 28px 1fr; align-items: center; gap: .55rem; padding: .45rem; border-bottom: 1px solid var(--line); }
+/* Set readable text styling for weakness list strong. */
+.weakness-list strong { font-size: 1.1rem; text-align: right; }
+/* Set readable text styling for weakness list small. */
+.weakness-list small { color: var(--muted-copy); font-size: .75rem; }
+/* Align the contents of coverage list. */
+.coverage-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Set readable text styling for coverage list .type pill. */
+.coverage-list .type-pill, .weakness-list .type-pill { justify-content: center; min-width: 72px; padding-block: .35rem; font-size: .7rem; }
+/* Set readable text styling for overview empty note. */
+.overview-empty-note, .overview-note { color: var(--muted-copy); font-size: .8rem; line-height: 1.45; }
+/* Set the color or surface of overview empty note. */
+.overview-empty-note { margin: 0; padding: 1rem; border: 1px dashed #aaa69d; background: var(--paper); }
+/* Set spacing and appearance for overview note. */
+.overview-note { margin: .8rem 0 0; }
+/* Lay out the contents of speed list. */
+.speed-list { display: grid; gap: 1px; border: 1px solid var(--line); background: var(--line); }
+/* Set the column layout for speed comparison layout. */
+.speed-comparison-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 1rem; }
+/* Set the column layout for speed comparison layout.opponents collapsed. */
+.speed-comparison-layout.opponents-collapsed { grid-template-columns: minmax(0, 1fr) 48px; }
+/* Set spacing and appearance for speed comparison layout .speed list. */
+.speed-comparison-layout > .speed-list { grid-column: 1; grid-row: 1; position: sticky; top: 1rem; }
+/* Lay out the contents of opponent controls. */
+.opponent-controls { display: grid; grid-column: 2; grid-row: 1; gap: .6rem; min-width: 0; padding-left: 1rem; border-left: 1px solid var(--line); }
+/* Set readable text styling for opponent controls h3. */
+.opponent-controls h3 { margin: 0; font-size: 1rem; }
+/* Align the contents of opponent menu heading. */
+.opponent-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+/* Lay out the contents of opponent menu heading button. */
+.opponent-menu-heading button, .opponent-card-actions button { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: .2rem; background: white; cursor: pointer; }
+/* Give the active or keyboard-focused control a visible response on opponent menu heading button. */
+.opponent-menu-heading button:hover, .opponent-menu-heading button:focus-visible, .opponent-card-actions button:hover, .opponent-card-actions button:focus-visible { border-color: var(--ink); background: var(--tape-yellow); outline: 2px solid var(--ink); outline-offset: 1px; }
+/* Size opponent menu heading svg. */
+.opponent-menu-heading svg, .opponent-card-actions svg { width: 15px; height: 15px; }
+/* Set spacing and appearance for opponents collapsed .opponent controls. */
+.opponents-collapsed .opponent-controls { padding-left: .5rem; }
+/* Set spacing and appearance for opponents collapsed .opponent menu heading h3. */
+.opponents-collapsed .opponent-menu-heading h3 { display: none; }
+/* Set the column layout for opponent grid. */
+.opponent-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+/* Lay out the contents of opponent card. */
+.opponent-card { display: grid; align-content: start; gap: .5rem; padding: .65rem; border: 1px solid var(--line); background: var(--paper); min-width: 0; }
+/* Size opponent art. */
+.opponent-art { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
+/* Set spacing and appearance for opponent card .battle stat title. */
+.opponent-card .battle-stat-title { gap: .4rem; margin-bottom: 0; }
+/* Keep overflowing content contained in opponent card .battle stat title strong. */
+.opponent-card .battle-stat-title strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .875rem; }
+/* Align the contents of opponent card actions. */
+.opponent-card-actions { display: flex; gap: .25rem; }
+/* Set spacing and appearance for opponent card.collapsed opponent. */
+.opponent-card.collapsed-opponent { padding-block: .45rem; }
+/* Set readable text styling for opponent controls .ability condition. */
+.opponent-controls .ability-condition { margin: 0; padding: .45rem; font-size: .875rem; }
+/* Size opponent controls .field select. */
+.opponent-controls .field-select [data-slot="select-trigger"] { min-height: 36px; width: 100%; }
+/* Set readable text styling for opponent controls .set field. */
+.opponent-controls .set-field, .opponent-controls .field-select { min-width: 0; font-size: .875rem; }
+/* At this screen width, rearrange the same controls so they fit without horizontal scrolling. */
+@media (max-width: 760px) {
+  /* Set the column layout for speed comparison layout. */
+  .speed-comparison-layout, .speed-comparison-layout.opponents-collapsed { grid-template-columns: minmax(0, 1fr); }
+  /* Set spacing and appearance for opponent controls. */
+  .opponent-controls { grid-column: 1; grid-row: 1; padding-left: 0; border-left: 0; }
+  /* Set spacing and appearance for opponents collapsed .opponent controls. */
+  .opponents-collapsed .opponent-controls { padding-left: 0; }
+  /* Set spacing and appearance for opponents collapsed .opponent menu heading h3. */
+  .opponents-collapsed .opponent-menu-heading h3 { display: block; }
+  /* Set spacing and appearance for speed comparison layout .speed list. */
+  .speed-comparison-layout > .speed-list { grid-column: 1; grid-row: 2; position: static; }
+}
+/* Lay out the contents of opponent sp. */
+.opponent-sp { display: grid; gap: .8rem; font-size: .875rem; padding-block: .5rem; }
+/* Set readable text styling for opponent card .field select. */
+.opponent-card .field-select, .opponent-card .set-field, .opponent-card small { font-size: .875rem; }
+/* Set the color or surface of speed list .opponent speed row. */
+.speed-list > .opponent-speed-row { background: #fff8d4; }
+/* Set the column layout for speed list div. */
+.speed-list > div { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: .7rem; padding: .65rem .75rem; background: white; }
+/* Lay out the contents of speed rank. */
+.speed-rank { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--tape-yellow); font-size: .75rem; font-weight: 900; }
+/* Set spacing and appearance for speed list strong. */
+.speed-list strong, .speed-list small { display: block; }
+/* Set readable text styling for speed list strong. */
+.speed-list strong { font-size: .88rem; }
+/* Set readable text styling for speed list small. */
+.speed-list small { margin-top: .1rem; color: var(--muted-copy); font-size: .72rem; }
+/* Set readable text styling for speed list b. */
+.speed-list b { min-width: 44px; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: 1.4rem; text-align: right; }
+
+/* Damage Calculator uses a two-side matchup layout with a central result panel. */
+/* Size overview form toggle. */
+.overview-form-toggle { max-width: 300px; margin: 0 0 .65rem; }
+/* Lay out the contents of damage page. */
+.damage-page { display: grid; gap: 1rem; }
+/* Set the column layout for damage workspace. */
+.damage-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+/* Align the contents of damage role toggle. */
+.damage-role-toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding: .65rem .8rem; border: 2px solid var(--ink); background: var(--tape-yellow); }
+/* Set spacing and appearance for damage role toggle strong. */
+.damage-role-toggle strong, .damage-role-toggle small { display: block; }
+/* Set readable text styling for damage role toggle strong. */
+.damage-role-toggle strong { font-size: .85rem; }
+/* Set readable text styling for damage role toggle small. */
+.damage-role-toggle small { margin-top: .1rem; font-size: .72rem; }
+/* Set the color or surface of damage role toggle. */
+.damage-role-toggle [data-slot="switch"][data-state="checked"] { background: var(--ink); }
+/* Set the color or surface of damage role toggle. */
+.damage-role-toggle [data-slot="switch-thumb"] { background: white; }
+/* Set the color or surface of damage side card. */
+.damage-side-card, .damage-result-card, .damage-conditions { min-width: 0; padding: 1rem; border: 2px solid var(--ink); border-radius: var(--radius); background: white; }
+/* Lay out the contents of damage side card. */
+.damage-side-card { display: grid; gap: .75rem; border-top: 9px solid var(--tape-yellow); }
+/* Set the color or surface of damage result card. */
+.damage-result-card { position: sticky; top: 1rem; min-height: 360px; border-color: var(--ink); background: var(--ink); color: white; box-shadow: 7px 7px 0 var(--tape-yellow); }
+/* Set the color or surface of damage result card .eyebrow. */
+.damage-result-card .eyebrow { color: #c9c4b8; }
+/* Align the contents of damage card heading. */
+.damage-card-heading { display: flex; align-items: center; gap: .7rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+/* Lay out the contents of damage card heading span. */
+.damage-card-heading > span { display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--tape-yellow); font-size: .78rem; font-weight: 900; }
+/* Set spacing and appearance for damage card heading .eyebrow. */
+.damage-card-heading .eyebrow { margin-bottom: .15rem; }
+/* Set readable text styling for damage card heading h2. */
+.damage-card-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; font-weight: 500; letter-spacing: -.025em; }
+/* Align the contents of damage pokemon heading. */
+.damage-pokemon-heading { display: flex; align-items: center; min-width: 0; padding: .55rem; border: 1px solid var(--line); background: var(--paper); }
+/* Set readable text styling for damage pokemon heading h3. */
+.damage-pokemon-heading h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+/* Set readable text styling for damage pokemon heading small. */
+.damage-pokemon-heading small { display: block; margin-top: .35rem; color: var(--muted-copy); font-size: .72rem; font-weight: 700; }
+/* Set readable text styling for damage picker divider. */
+.damage-picker-divider { margin: -.1rem 0; color: var(--muted-copy); font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-align: center; text-transform: uppercase; }
+/* Set the column layout for damage move summary. */
+.damage-move-summary { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .45rem; padding: .6rem; border: 1px solid var(--line); background: #fff8d4; font-size: .75rem; }
+/* Set readable text styling for damage move summary strong. */
+.damage-move-summary > strong { font-size: .75rem; }
+/* Set the color or surface of damage move summary span(3). */
+.damage-move-summary > span:nth-child(3) { color: var(--muted-copy); text-align: right; }
+/* Set the color or surface of damage move summary p. */
+.damage-move-summary p { grid-column: 1 / -1; margin: .15rem 0 0; color: var(--muted-copy); line-height: 1.4; }
+/* Set the column layout for calc number field. */
+.calc-number-field { display: grid; grid-template-columns: 1fr 84px; align-items: center; gap: .75rem; color: var(--muted-copy); font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+/* Set the color or surface of calc number field input. */
+.calc-number-field input { width: 100%; min-height: 40px; padding: .45rem; border: 1px solid #aaa69d; border-radius: .25rem; background: var(--paper); color: var(--ink); font: inherit; font-weight: 800; text-align: right; }
+/* Align the contents of damage result names. */
+.damage-result-names { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem; color: #c9c4b8; font-size: .76rem; line-height: 1.5; }
+/* Set the color or surface of damage result names strong. */
+.damage-result-names strong { color: white; }
+/* Lay out the contents of damage range. */
+.damage-range { display: grid; margin-top: 1.2rem; }
+/* Set readable text styling for damage range strong. */
+.damage-range strong { color: var(--tape-yellow); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.8rem, 5vw, 4.6rem); font-weight: 500; letter-spacing: -.06em; line-height: .9; }
+/* Set readable text styling for damage range span. */
+.damage-range span, .damage-percent span { margin-top: .3rem; color: #c9c4b8; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+/* Lay out the contents of damage percent. */
+.damage-percent { display: grid; margin-top: 1rem; }
+/* Set readable text styling for damage percent strong. */
+.damage-percent strong { font-size: 1.15rem; }
+/* Keep overflowing content contained in damage hp track. */
+.damage-hp-track { height: 10px; margin-top: .65rem; overflow: hidden; border: 1px solid #6d6a64; background: #b42318; }
+/* Set the color or surface of damage hp track span. */
+.damage-hp-track span { display: block; height: 100%; background: #43a36a; }
+/* Set the color or surface of damage ko badge. */
+.damage-ko-badge { margin-top: .8rem; border: 1px solid var(--tape-yellow); background: var(--tape-yellow); color: var(--ink); font-weight: 900; }
+/* Set the column layout for damage breakdown. */
+.damage-breakdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 1rem 0 0; background: #55514a; }
+/* Lay out the contents of damage breakdown div. */
+.damage-breakdown > div { display: grid; gap: .18rem; padding: .55rem; background: #211f1d; text-align: center; }
+/* Set readable text styling for damage breakdown dt. */
+.damage-breakdown dt { color: #aaa69d; font-size: .65rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+/* Set readable text styling for damage breakdown dd. */
+.damage-breakdown dd { margin: 0; color: white; font-size: .9rem; font-weight: 900; }
+/* Set the color or surface of damage result card .applied effects span. */
+.damage-result-card .applied-effects span { border-color: #6d5b18; background: #342f1e; color: #f5e9ad; }
+/* Lay out the contents of damage conditions. */
+.damage-conditions { display: grid; gap: .8rem; border-left: 10px solid var(--tape-yellow); }
+/* Set the column layout for damage condition selects. */
+.damage-condition-selects { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+/* Set the column layout for damage switch grid. */
+.damage-switch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+/* Align the contents of damage switch grid label. */
+.damage-switch-grid > label { display: flex; align-items: center; justify-content: space-between; gap: .65rem; min-width: 0; padding: .65rem; border: 1px solid var(--line); border-radius: .25rem; background: var(--paper); }
+/* Set spacing and appearance for damage switch grid strong. */
+.damage-switch-grid strong, .damage-switch-grid small { display: block; }
+/* Set readable text styling for damage switch grid strong. */
+.damage-switch-grid strong { font-size: .8rem; }
+/* Set readable text styling for damage switch grid small. */
+.damage-switch-grid small { margin-top: .12rem; color: var(--muted-copy); font-size: .7rem; line-height: 1.25; }
+/* Set the color or surface of damage switch grid. */
+.damage-switch-grid [data-slot="switch"][data-state="checked"] { background: var(--tape-yellow); outline: 1px solid var(--ink); }
+/* Lay out the contents of target hp slider. */
+.target-hp-slider { display: grid; gap: .6rem; padding: .7rem; border: 1px solid var(--line); background: #fff8d4; }
+/* Align the contents of target hp slider span. */
+.target-hp-slider > span { display: flex; justify-content: space-between; gap: 1rem; font-size: .82rem; }
+/* Set the color or surface of target hp slider b. */
+.target-hp-slider b { color: #7f6200; }
+
+/* Move-first learnset lookup. */
+/* Set the color or surface of move search panel. */
+.move-search-panel { margin-bottom: 1.5rem; padding: 1.1rem; border: 2px solid var(--ink); border-left: 10px solid var(--tape-yellow); border-radius: var(--radius); background: var(--surface); box-shadow: 5px 5px 0 rgba(17,17,17,.12); }
+/* Set the column layout for move search control. */
+.move-search-control { display: grid; grid-template-columns: auto minmax(190px,.6fr) minmax(280px,1fr); align-items: center; gap: 1rem; }
+/* Set readable text styling for move search control h2. */
+.move-search-control h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; line-height: 1; }
+/* Set spacing and appearance for move search control .set field. */
+.move-search-control .set-field { margin: 0; }
+.move-filter-slots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); gap: .75rem; }
+@media (max-width: 800px) { .move-filter-slots { grid-column: 1 / -1; } }
+/* Set the column layout for move summary card. */
+.move-summary-card { display: grid; grid-template-columns: minmax(220px,.65fr) minmax(420px,1fr); align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; padding: 1.25rem; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--ink); color: white; }
+/* Set readable text styling for move summary card h2. */
+.move-summary-card h2 { margin: 0; color: var(--tape-yellow); font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem,4vw,3.8rem); line-height: 1; }
+/* Align the contents of move summary tags. */
+.move-summary-tags { display: flex; align-items: center; gap: .45rem; margin-top: .75rem; }
+/* Set the color or surface of move summary tags. */
+.move-summary-tags [data-slot="badge"] { border-color: #777; color: white; }
+/* Set the column layout for move summary card dl. */
+.move-summary-card dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; border: 1px solid #575757; }
+/* Set spacing and appearance for move summary card dl div. */
+.move-summary-card dl div { padding: .8rem; border-right: 1px solid #575757; }
+/* Set spacing and appearance for move summary card dl div. */
+.move-summary-card dl div:last-child { border-right: 0; }
+/* Set readable text styling for move summary card dt. */
+.move-summary-card dt { color: #aaa; font-size: .67rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+/* Set readable text styling for move summary card dd. */
+.move-summary-card dd { margin: .2rem 0 0; font-size: 1.05rem; font-weight: 800; }
+/* Set the color or surface of move summary card p. */
+.move-summary-card > p { grid-column: 1 / -1; margin: 0; color: #d2d2d2; line-height: 1.5; }
+/* Set the color or surface of move results. */
+.move-results { padding: 1.25rem; border: 2px solid var(--ink); border-radius: var(--radius); background: rgba(255,255,255,.72); }
+/* Align the contents of move results heading. */
+.move-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
+/* Set readable text styling for move results heading h2. */
+.move-results-heading h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.6rem,3vw,2.6rem); line-height: 1; }
+/* Set the color or surface of move results heading. */
+.move-results-heading > [data-slot="badge"] { flex: 0 0 auto; border: 2px solid var(--ink); background: var(--tape-yellow); color: var(--ink); }
+/* Set the column layout for move pokemon grid. */
+.move-pokemon-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(190px,1fr)); gap: .65rem; }
+/* Set the color or surface of move pokemon card. */
+.move-pokemon-card { min-width: 0; padding: .85rem; border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: .25rem; background: white; }
+/* Set readable text styling for move pokemon card span. */
+.move-pokemon-card > span { color: var(--muted-copy); font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
+/* Keep overflowing content contained in move pokemon card h3. */
+.move-pokemon-card h3 { margin: .2rem 0 .45rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+/* Size move search empty. */
+.move-search-empty { min-height: 300px; }
+
+/* Align the contents of empty panel. */
+.empty-panel { display: flex; align-items: center; gap: 1rem; min-height: 360px; padding: clamp(1.5rem,4vw,3rem); border: 2px dashed #a8a49b; border-radius: var(--radius); background: rgba(255,255,255,.54); }
+/* Set readable text styling for empty panel h2. */
+.empty-panel h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem,4vw,4rem); font-weight: 500; }
+/* Set the color or surface of empty panel p. */
+.empty-panel p { max-width: 580px; margin: .75rem 0 0; color: var(--muted-copy); line-height: 1.6; }
+/* Align the contents of footer. */
+footer { display: flex; justify-content: space-between; padding-top: 1.1rem; border-top: 2px solid var(--ink); color: #6c685d; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+/* Keep overflowing content contained in team transfer dialog. */
+.team-transfer-dialog { max-width: 720px; max-height: 90vh; overflow-y: auto; border: 2px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 var(--ink); }
+/* Set the column layout for transfer side picker. */
+.transfer-side-picker { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+/* Keep overflowing content contained in team transfer text. */
+.team-transfer-text { field-sizing: fixed; height: clamp(220px,45vh,340px); min-height: 220px; max-height: 55vh; overflow-y: scroll; scrollbar-gutter: stable; resize: vertical; border: 1px solid var(--ink); background: white; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .78rem; line-height: 1.5; }
+/* Set readable text styling for transfer success. */
+.transfer-success, .transfer-error { margin: 0; font-size: .8rem; font-weight: 800; }
+/* Set the color or surface of transfer success. */
+.transfer-success { color: #1f7142; }
+/* Set the color or surface of transfer error. */
+.transfer-error { color: #9f2f23; }
+
+/* Tablet layout keeps controls usable before collapsing to the single-column mobile view. */
+/* At this screen width, rearrange the same controls so they fit without horizontal scrolling. */
+@media (max-width: 900px) {
+  /* Set the column layout for move search control. */
+  .move-search-control { grid-template-columns: auto 1fr; }
+  /* Set spacing and appearance for move search control .set field. */
+  .move-search-control .set-field { grid-column: 1 / -1; }
+  /* Set the column layout for move summary card. */
+  .move-summary-card { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for site header. */
+  .site-header { align-items: flex-end; }
+  /* Size brand lockup. */
+  .brand-lockup { width: min(500px,65vw); }
+  /* Set the column layout for header status. */
+  .header-status { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for regulation badge. */
+  .regulation-badge { grid-column: 1; grid-row: auto; }
+  /* Set the column layout for builder grid. */
+  .builder-grid { grid-template-columns: 1fr; }
+  /* Size team check. */
+  .team-check { width: 100%; box-shadow: 5px 5px 0 var(--ink); }
+  /* Set the column layout for pokemon picker. */
+  .pokemon-picker { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for picker meta. */
+  .picker-meta { grid-column: 1; }
+  /* Set the column layout for overview team cards. */
+  .overview-team-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Set the column layout for field switch grid. */
+  .field-switch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Set the column layout for damage workspace. */
+  .damage-workspace { grid-template-columns: 1fr 1fr; }
+  /* Size damage result card. */
+  .damage-result-card { position: static; grid-column: 1 / -1; grid-row: 2; min-height: 0; }
+  /* Set the column layout for damage condition selects. */
+  .damage-condition-selects, .damage-switch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* At this screen width, rearrange the same controls so they fit without horizontal scrolling. */
+@media (max-width: 1200px) {
+  /* Set the column layout for team grid. */
+  .team-grid { grid-template-columns: 1fr; }
+}
+
+/* Small screens stack every work surface without horizontal overflow. */
+/* At this screen width, rearrange the same controls so they fit without horizontal scrolling. */
+@media (max-width: 680px) {
+  /* Set the column layout for move search control. */
+  .move-search-control { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for move search control .picker icon. */
+  .move-search-control .picker-icon { display: none; }
+  /* Set spacing and appearance for move search control .set field. */
+  .move-search-control .set-field { grid-column: auto; }
+  /* Set the column layout for move summary card dl. */
+  .move-summary-card dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  /* Set spacing and appearance for move summary card dl div(2). */
+  .move-summary-card dl div:nth-child(2) { border-right: 0; }
+  /* Set spacing and appearance for move summary card dl div( n 2). */
+  .move-summary-card dl div:nth-child(-n+2) { border-bottom: 1px solid #575757; }
+  /* Set the column layout for move pokemon grid. */
+  .move-pokemon-grid { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for app shell. */
+  .app-shell { padding-inline: 1rem; }
+  /* Size site header. */
+  .site-header { min-height: 0; flex-direction: column; align-items: stretch; gap: .85rem; padding-block: 1rem; }
+  /* Size brand lockup. */
+  .brand-lockup { width: 100%; }
+  /* Align the contents of header status. */
+  .header-status { display: flex; justify-content: space-between; padding: 0; border: 0; }
+  /* Set spacing and appearance for header status span. */
+  .header-status > span { display: none; }
+  /* Set spacing and appearance for workspace bar. */
+  .workspace-bar { align-items: stretch; flex-direction: column; }
+  /* Keep overflowing content contained in main tabs. */
+  .main-tabs { width: 100%; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  /* Set spacing and appearance for main tabs. */
+  .main-tabs::-webkit-scrollbar { display: none; }
+  /* Size main tabs. */
+  .main-tabs [role="tab"] { min-width: max-content; }
+  /* Set spacing and appearance for team actions button. */
+  .team-actions button { flex: 1; }
+  /* Set spacing and appearance for page heading. */
+  .page-heading { align-items: stretch; flex-direction: column; gap: 1.25rem; }
+  /* Size team readout. */
+  .team-readout { width: 100%; }
+  /* Set the column layout for team grid. */
+  .team-grid { grid-template-columns: 1fr; }
+  /* Size team slot. */
+  .team-slot { min-height: 92px; }
+  /* Set spacing and appearance for slot plus. */
+  .slot-plus { margin-inline: .75rem; }
+  /* Set spacing and appearance for empty panel. */
+  .empty-panel { align-items: flex-start; flex-direction: column; }
+  /* Set spacing and appearance for pokemon picker. */
+  .pokemon-picker { padding: .9rem; gap: .9rem; }
+  /* Set spacing and appearance for picker meta. */
+  .picker-meta { align-items: flex-start; flex-direction: column; gap: .25rem; margin-top: -.3rem; }
+  /* Set the column layout for pokemon option. */
+  .pokemon-option { grid-template-columns: 55px 1fr; }
+  /* Set spacing and appearance for option types. */
+  .option-types { grid-column: 2; }
+  /* Set spacing and appearance for slot body. */
+  .slot-body { padding: .7rem; }
+  /* Set the column layout for form showcase.has mega. */
+  .form-showcase.has-mega { grid-template-columns: 1fr; }
+  /* Set the column layout for set main fields. */
+  .set-main-fields, .move-grid { grid-template-columns: 1fr; }
+  /* Set the column layout for sp grid. */
+  .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Set spacing and appearance for mega badge. */
+  .mega-badge { display: none; }
+  /* Set spacing and appearance for overview heading. */
+  .overview-heading { align-items: flex-start; flex-direction: column; }
+  /* Set the column layout for overview metrics. */
+  .overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Set the column layout for overview grid. */
+  .overview-grid { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for overview roster panel. */
+  .overview-roster-panel, .overview-speed-panel, .overview-battle-panel { grid-column: auto; }
+  /* Set the column layout for overview team cards. */
+  .overview-team-cards { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for field control heading. */
+  .field-control-heading { align-items: flex-start; }
+  /* Set the column layout for field select grid. */
+  .field-select-grid, .field-switch-grid { grid-template-columns: 1fr; }
+  /* Set the column layout for damage workspace. */
+  .damage-workspace { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for damage result card. */
+  .damage-result-card { grid-column: auto; grid-row: auto; }
+  /* Set the column layout for damage condition selects. */
+  .damage-condition-selects, .damage-switch-grid { grid-template-columns: 1fr; }
+  /* Set spacing and appearance for footer. */
+  footer { align-items: flex-start; flex-direction: column; gap: .45rem; }
+}
+
+/* Honors reduced-motion preferences for scrolling and component transitions. */
+/* Respect the visitor's accessibility setting by disabling motion-heavy effects. */
+@media (prefers-reduced-motion: reduce) {
+  /* Set spacing and appearance for *. */
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
